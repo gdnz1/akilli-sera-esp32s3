@@ -38,7 +38,7 @@ static float ileri_besleme(int den, float r, float g, float td)
     if (den == DEN_PID) return 0.0f;
     float x[3] = {r, g, td};
     uint32_t c0 = cevrim_oku();
-    float u = (den == DEN_PID_LR) ? lr_f32(x) : mlp_s8_espnn(x, NULL);
+    float u = (den == DEN_PID_LR) ? lr_f32(x) : mlp_f32_dsp(x);
     cikarim_kaydet(den == DEN_PID_LR ? 0 : 1, cevrim_oku() - c0);
     if (u < 0.0f) u = 0.0f;
     if (u > 1.0f) u = 1.0f;

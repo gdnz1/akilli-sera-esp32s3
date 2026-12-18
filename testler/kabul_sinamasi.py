@@ -8,8 +8,8 @@ Kullanim (depo kokunden):
 K1  Sera modeli ve tanilama: C'nin urettigi veri, Python ikizinin verisiyle ayni
 K2  PID adimi: C ve Python ayni komutu ve integrali verir
 K3  Olcutler: kalici hata, yerlesme suresi ve en buyuk hata ayni
-K4  Ters modeller: int8 saf C kodu == egitim.py kodu, ESP-NN == int8 saf C,
-    float C == numpy; sinamada MLP hatasi dogrusal regresyonun en az 3 kati kucuk
+K4  Ters modeller: int8 saf C kodu == egitim.py kodu, ESP-NN (ANSI) == int8 saf C,
+    ESP-DSP yolu == float yol; sinamada MLP hatasi dogrusal regresyonun en az 3 kati kucuk
 K5  Veri: 40 kayit x 21 satir, egitim (1-32) ve sinama (33-40) kayitlari ortusmez
 K6  Deney: her bolumde kalici hata < 0,05 C; bozucu bolumlerinde PID+MLP'nin
     en buyuk hatasi yalniz PID'ninkinin yarisindan kucuk
@@ -171,6 +171,8 @@ def main():
     kontrol("K4c: sinamada MLP hatasi LR'nin en az 3 kati kucuk", hata_mlp * 3 < hata_lr,
             "(LR %.4f, MLP int8 %.4f)" % (hata_lr, hata_mlp))
     kontrol("K4d: sinama satir sayisi model.h ile ayni", n == int(sn.sum()), "(%d)" % n)
+    fark = float(np.abs(m[:, 9] - m[:, 2]).max())
+    kontrol("K4e: ESP-DSP yolu (PC'de duz C) == MLP float", fark < 1e-5, "(en buyuk fark %.1e)" % fark)
 
     # K5 ---------------------------------------------------------------
     k_eg, k_sn = set(D[eg, 0].astype(int)), set(D[sn, 0].astype(int))

@@ -30,53 +30,61 @@ uint32_t cikarim_en_uzun(int yol) { return s_en_uzun[yol]; }
 /* ---------------- 1) Ters modeller: dogruluk ve cevrim ---------------- */
 void olcum_model_raporu(void)
 {
+    enum { LR, MF, MD, MQ, MN, YOL };
     int n = mlp_sinama_sayisi();
-    double hk[4] = {0}, hm[4] = {0};
-    uint64_t ct[4] = {0};
-    uint32_t cm[4] = {0};
+    double hk[YOL] = {0}, hm[YOL] = {0};
+    uint64_t ct[YOL] = {0};
+    uint32_t cm[YOL] = {0};
     int ayni_c = 0, ayni_nn = 0;
+    float en_fark_dsp = 0.0f;
 
     for (int i = 0; i < n; i++) {
-        float x[3], u, y[4];
+        float x[3], u, y[YOL];
         int8_t beklenen, kod_c, kod_nn;
+        uint32_t c[YOL];
         mlp_sinama_satiri(i, x, &u, &beklenen);
 
-        uint32_t c0 = cevrim_oku(); y[0] = lr_f32(x);
-        uint32_t c1 = cevrim_oku(); y[1] = mlp_f32(x);
-        uint32_t c2 = cevrim_oku(); y[2] = mlp_s8_c(x, &kod_c);
-        uint32_t c3 = cevrim_oku(); y[3] = mlp_s8_espnn(x, &kod_nn);
-        uint32_t c4 = cevrim_oku();
-        uint32_t c[4] = {c1 - c0, c2 - c1, c3 - c2, c4 - c3};
+        uint32_t c0 = cevrim_oku(); y[LR] = lr_f32(x);
+        uint32_t c1 = cevrim_oku(); y[MF] = mlp_f32(x);
+        uint32_t c2 = cevrim_oku(); y[MD] = mlp_f32_dsp(x);
+        uint32_t c3 = cevrim_oku(); y[MQ] = mlp_s8_c(x, &kod_c);
+        uint32_t c4 = cevrim_oku(); y[MN] = mlp_s8_espnn(x, &kod_nn);
+        uint32_t c5 = cevrim_oku();
+        c[LR] = c1 - c0; c[MF] = c2 - c1; c[MD] = c3 - c2; c[MQ] = c4 - c3; c[MN] = c5 - c4;
 
-        for (int k = 0; k < 4; k++) {
+        for (int k = 0; k < YOL; k++) {
             double e = (double)y[k] - (double)u;
             hk[k] += e * e;
             if (fabs(e) > hm[k]) hm[k] = fabs(e);
             ct[k] += c[k];
             if (c[k] > cm[k]) cm[k] = c[k];
         }
-        cikarim_kaydet(0, c[0]);
-        cikarim_kaydet(1, c[3]);
+        if (fabsf(y[MD] - y[MF]) > en_fark_dsp) en_fark_dsp = fabsf(y[MD] - y[MF]);
+        cikarim_kaydet(0, c[LR]);
+        cikarim_kaydet(1, c[MD]);
         ayni_c += (kod_c == beklenen);
         ayni_nn += (kod_nn == kod_c);
     }
 
-    static const char *ad[4] = {
+    static const char *ad[YOL] = {
         "Dogrusal regresyon (Hafta 1, saf C)",
         "MLP float (saf C)",
-        "MLP int8 (saf C)",
+        "MLP float (ESP-DSP, PIE) *denetimde",
+        "MLP int8 (saf C, Hafta 6)",
         "MLP int8 (ESP-NN)",
     };
     printf("\n== TERS MODELLER: sinama kumesi (%d satir, egitimde kullanilmayan kayitlar) ==\n", n);
     printf("%-38s %8s %8s %10s %10s\n", "model", "RMS", "en_buyuk", "ort_cevrim", "en_cok");
-    for (int k = 0; k < 4; k++) {
+    for (int k = 0; k < YOL; k++) {
         printf("%-38s %8.4f %8.4f %10lu %10lu\n", ad[k], sqrt(hk[k] / n), hm[k],
                (unsigned long)(ct[k] / (uint64_t)n), (unsigned long)cm[k]);
     }
+    printf("Hizlanma: MLP float saf C / ESP-DSP = %.2f | MLP int8 saf C / ESP-NN = %.2f\n",
+           (double)ct[MF] / (double)ct[MD], (double)ct[MQ] / (double)ct[MN]);
+    printf("ESP-DSP ile saf C float arasindaki en buyuk fark: %.2e\n", (double)en_fark_dsp);
     printf("int8 saf C kodu == egitim.py beklenen kodu : %d / %d\n", ayni_c, n);
-    printf("ESP-NN kodu     == int8 saf C kodu        : %d / %d\n", ayni_nn, n);
-    printf("ESP-NN surumu: %s | hizlanma (int8 saf C / ESP-NN): %.2f\n", espnn_surum(),
-           (double)ct[2] / (double)(ct[3] ? ct[3] : 1));
+    printf("ESP-NN (%s) kodu == int8 saf C kodu  : %d / %d%s\n", espnn_surum(), ayni_nn, n,
+           ayni_nn == n ? "" : "  (Wokwi'de farkli: denetimde ESP-DSP yolu kullanilir)");
 }
 
 /* ---------------- 2) Ic carpim: saf C <-> ESP-DSP ---------------- */
@@ -149,7 +157,7 @@ void olcum_bellek_raporu(void)
            (unsigned)uxTaskGetStackHighWaterMark(NULL));
     printf("Model dizileri: LR %u, MLP float %u, MLP int8 %u bayt\n", model_bayt_lr(),
            model_bayt_mlp_f32(), model_bayt_mlp_s8());
-    printf("En uzun cikarim: LR %lu cevrim (%.2f us), MLP ESP-NN %lu cevrim (%.2f us)\n",
+    printf("En uzun cikarim: LR %lu cevrim (%.2f us), MLP ESP-DSP %lu cevrim (%.2f us)\n",
            (unsigned long)cikarim_en_uzun(0), (double)cikarim_en_uzun(0) / CPU_MHZ,
            (unsigned long)cikarim_en_uzun(1), (double)cikarim_en_uzun(1) / CPU_MHZ);
 }

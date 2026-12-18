@@ -251,8 +251,10 @@ def model_h_yaz(yol, mu, sd, lr_w, lr_b, W, b, q, kaz, Xs, Us, kodlar, ozet):
     h.append(c_dizi("LR_W", "float", lr_w))
     h.append("#define LR_B %s\n\n/* MLP float agirliklari */\n" % fsay(lr_b))
     for i, k in enumerate("123"):
-        h.append(c_dizi("W%sF" % k, "float", W[i]))
-        h.append(c_dizi("B%sF" % k, "float", b[i]))
+        h.append(c_dizi("W%sF" % k, "float", W[i], hizali=True))
+        h.append(c_dizi("B%sF" % k, "float", b[i], hizali=True))
+    h.append("/* ESP-DSP hizli yolu icin 1. katman satirlari 4'e doldurulmus (3 agirlik + 0) */\n")
+    h.append(c_dizi("W1F4", "float", np.c_[W[0], np.zeros(len(W[0]))], hizali=True))
     h.append("\n/* MLP int8 (+32 bayt dolgu: ESP-NN vektor yuklemeleri sonu gecerek okur) */\n")
     for k in "123":
         h.append(c_dizi("W%sQ" % k, "int8_t", q["W%sQ" % k], hizali=True, ek=32, bicim="%d"))

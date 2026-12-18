@@ -37,7 +37,8 @@ static void mlp(void)
         int8_t bek, k1, k2;
         mlp_sinama_satiri(i, x, &u, &bek);
         float a = lr_f32(x), b = mlp_f32(x), c = mlp_s8_c(x, &k1), d = mlp_s8_espnn(x, &k2);
-        printf("%d,%.6f,%.6f,%.6f,%.6f,%d,%d,%d,%.6f\n", i, a, b, c, d, k1, k2, bek, u);
+        printf("%d,%.6f,%.6f,%.6f,%.6f,%d,%d,%d,%.6f,%.6f\n", i, a, b, c, d, k1, k2, bek, u,
+               mlp_f32_dsp(x));
     }
 }
 
@@ -83,7 +84,7 @@ static void deney(void)
             for (int k = 0; k < 300; k++) {
                 float y = sera_olc(&s);
                 float x[3] = {S[b][1], S[b][2], S[b][3]};
-                float uff = d == 0 ? 0.0f : (d == 1 ? lr_f32(x) : mlp_s8_espnn(x, NULL));
+                float uff = d == 0 ? 0.0f : (d == 1 ? lr_f32(x) : mlp_f32_dsp(x));
                 uff = uff < 0 ? 0 : (uff > 1 ? 1 : uff);
                 float u = pid_adim(&p, S[b][1], y, uff);
                 sera_adim(&s, u, S[b][2], S[b][3]);

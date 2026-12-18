@@ -4,6 +4,9 @@
 #include <string.h>
 
 #include "esp_nn.h"
+#ifdef ESP_PLATFORM
+#include "esp_dsp.h"
+#endif
 
 #define MODEL_VERILERI
 #include "model.h"
@@ -56,6 +59,44 @@ float mlp_f32(const float x[3])
     katman_f32(h1, N_GIZLI1, W2F, B2F, h2, N_GIZLI2, 1);
     katman_f32(h2, N_GIZLI2, W3F, B3F, &y, 1, 0);
     return y;
+}
+
+/* ---------------- MLP, float, ESP-DSP ile ----------------
+ * Her noronun toplami bir ic carpimdir: dsps_dotprod_f32. ESP32-S3'te bu ad
+ * _aes3 surumune gider: dizi 16 bayta hizali ve uzunluk 4'un katiysa dort float
+ * tek PIE komutuyla yuklenir (Hafta 5). Bu yuzden 1. katman 3'ten 4'e doldurulur. */
+static float s_z4[4] __attribute__((aligned(16)));
+static float s_g1[N_GIZLI1] __attribute__((aligned(16)));
+static float s_g2[N_GIZLI2] __attribute__((aligned(16)));
+
+static void ic_carpim_f32(const float *a, const float *b, float *t, int n)
+{
+#ifdef ESP_PLATFORM
+    dsps_dotprod_f32(a, b, t, n);
+#else
+    float s = 0.0f;                      /* PC: ayni hesap duz C ile */
+    for (int i = 0; i < n; i++) s += a[i] * b[i];
+    *t = s;
+#endif
+}
+
+float mlp_f32_dsp(const float x[3])
+{
+    float t;
+    zskor(x, s_z4);
+    s_z4[3] = 0.0f;
+    for (int j = 0; j < N_GIZLI1; j++) {
+        ic_carpim_f32(&W1F4[j * 4], s_z4, &t, 4);
+        t += B1F[j];
+        s_g1[j] = t > 0.0f ? t : 0.0f;
+    }
+    for (int j = 0; j < N_GIZLI2; j++) {
+        ic_carpim_f32(&W2F[j * N_GIZLI1], s_g1, &t, N_GIZLI1);
+        t += B2F[j];
+        s_g2[j] = t > 0.0f ? t : 0.0f;
+    }
+    ic_carpim_f32(W3F, s_g2, &t, N_GIZLI2);
+    return t + B3F[0];
 }
 
 /* ---------------- int8 ortak adimlar ---------------- */
@@ -181,6 +222,7 @@ unsigned model_bayt_mlp_s8(void)
 
 float lr_f32(const float x[3]) { (void)x; return 0.0f; }
 float mlp_f32(const float x[3]) { (void)x; return 0.0f; }
+float mlp_f32_dsp(const float x[3]) { (void)x; return 0.0f; }
 float mlp_s8_c(const float x[3], int8_t *kod) { (void)x; if (kod) *kod = 0; return 0.0f; }
 float mlp_s8_espnn(const float x[3], int8_t *kod) { (void)x; if (kod) *kod = 0; return 0.0f; }
 int mlp_sinama_sayisi(void) { return 0; }
