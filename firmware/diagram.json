@@ -1,0 +1,348 @@
+{
+  "version": 1,
+  "author": "Gokdeniz Dincer",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-s3-devkitc-1",
+      "id": "esp",
+      "top": 0,
+      "left": 0,
+      "attrs": {
+        "cpuFrequency": "max"
+      }
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "pot",
+      "top": -150,
+      "left": -150,
+      "attrs": {
+        "value": "440"
+      }
+    },
+    {
+      "type": "wokwi-photoresistor-sensor",
+      "id": "ldr",
+      "top": -150,
+      "left": 60,
+      "attrs": {
+        "lux": "10000"
+      }
+    },
+    {
+      "type": "wokwi-ntc-temperature-sensor",
+      "id": "ntc",
+      "top": -150,
+      "left": 250,
+      "attrs": {
+        "temperature": "16"
+      }
+    },
+    {
+      "type": "wokwi-servo",
+      "id": "servo1",
+      "top": 60,
+      "left": 220,
+      "attrs": {
+        "horn": "single"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_kirmizi",
+      "top": 95,
+      "left": -155,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_kirmizi",
+      "top": 40,
+      "left": -220,
+      "attrs": {
+        "color": "red",
+        "label": "Kirmizi: hata > 1 C"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_sari",
+      "top": 155,
+      "left": -155,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_sari",
+      "top": 100,
+      "left": -220,
+      "attrs": {
+        "color": "yellow",
+        "label": "Sari: yerlesiyor"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_yesil",
+      "top": 215,
+      "left": -155,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_yesil",
+      "top": 160,
+      "left": -220,
+      "attrs": {
+        "color": "green",
+        "label": "Yesil: hedefte"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn1",
+      "top": 265,
+      "left": -190,
+      "attrs": {
+        "color": "blue",
+        "label": "Buton 1: deney (uzun: veri)"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn2",
+      "top": 340,
+      "left": -190,
+      "attrs": {
+        "color": "yellow",
+        "label": "Buton 2: denetleyici (uzun: rapor)"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "esp:TX",
+      "$serialMonitor:RX",
+      "",
+      []
+    ],
+    [
+      "esp:RX",
+      "$serialMonitor:TX",
+      "",
+      []
+    ],
+    [
+      "pot:VCC",
+      "esp:3V3.1",
+      "red",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "pot:GND",
+      "esp:GND.1",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "pot:SIG",
+      "esp:1",
+      "purple",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "ldr:VCC",
+      "esp:3V3.1",
+      "red",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "ldr:GND",
+      "esp:GND.1",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "ldr:AO",
+      "esp:2",
+      "green",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "ntc:VCC",
+      "esp:3V3.1",
+      "red",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "ntc:GND",
+      "esp:GND.1",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "ntc:OUT",
+      "esp:4",
+      "orange",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "servo1:V+",
+      "esp:5V",
+      "red",
+      [
+        "h0"
+      ]
+    ],
+    [
+      "servo1:GND",
+      "esp:GND.3",
+      "black",
+      [
+        "h0"
+      ]
+    ],
+    [
+      "servo1:PWM",
+      "esp:17",
+      "blue",
+      [
+        "h0"
+      ]
+    ],
+    [
+      "esp:10",
+      "r_kirmizi:1",
+      "red",
+      [
+        "h0"
+      ]
+    ],
+    [
+      "r_kirmizi:2",
+      "led_kirmizi:A",
+      "red",
+      [
+        "h0"
+      ]
+    ],
+    [
+      "led_kirmizi:C",
+      "esp:GND.2",
+      "black",
+      [
+        "h0"
+      ]
+    ],
+    [
+      "esp:11",
+      "r_sari:1",
+      "yellow",
+      [
+        "h0"
+      ]
+    ],
+    [
+      "r_sari:2",
+      "led_sari:A",
+      "yellow",
+      [
+        "h0"
+      ]
+    ],
+    [
+      "led_sari:C",
+      "esp:GND.2",
+      "black",
+      [
+        "h0"
+      ]
+    ],
+    [
+      "esp:12",
+      "r_yesil:1",
+      "green",
+      [
+        "h0"
+      ]
+    ],
+    [
+      "r_yesil:2",
+      "led_yesil:A",
+      "green",
+      [
+        "h0"
+      ]
+    ],
+    [
+      "led_yesil:C",
+      "esp:GND.2",
+      "black",
+      [
+        "h0"
+      ]
+    ],
+    [
+      "esp:13",
+      "btn1:1.l",
+      "cyan",
+      [
+        "h0"
+      ]
+    ],
+    [
+      "btn1:2.l",
+      "esp:GND.3",
+      "black",
+      [
+        "h0"
+      ]
+    ],
+    [
+      "esp:14",
+      "btn2:1.l",
+      "orange",
+      [
+        "h0"
+      ]
+    ],
+    [
+      "btn2:2.l",
+      "esp:GND.3",
+      "black",
+      [
+        "h0"
+      ]
+    ]
+  ],
+  "serialMonitor": {
+    "display": "auto",
+    "newline": "lf",
+    "convertEol": false
+  }
+}
