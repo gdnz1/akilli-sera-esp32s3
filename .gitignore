@@ -1,0 +1,10 @@
+# Derleme ve geçici dosyalar
+build/
+*.o
+*.out
+testler/pc_test
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.vscode/
+.DS_Store
