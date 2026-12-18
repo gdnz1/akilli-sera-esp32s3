@@ -1,0 +1,38 @@
+# Wokwi ESP32-S3 (cpuFrequency: max, ESP-IDF v5.5.5) acilis raporu, seri ekrandan kopyalandi.
+# Model: firmware/model.h (commit b380bdf). Cevrim sayilari 240 MHz'e gore us'ye cevrilir.
+
+=== AKILLI SERA HAVALANDIRMASI (ESP32-S3) ===
+Buton1 kisa: deney | Buton1 uzun: veri toplama | Buton2 kisa: denetleyici | Buton2 uzun: rapor
+
+== TERS MODELLER: sinama kumesi (168 satir, egitimde kullanilmayan kayitlar) ==
+model                                       RMS en_buyuk ort_cevrim     en_cok
+Dogrusal regresyon (Hafta 1, saf C)      0.0935   0.2623        153        153
+MLP float (saf C)                        0.0092   0.0265       2369       2972
+MLP float (ESP-DSP, PIE) *denetimde      0.0092   0.0265       2010       2617
+MLP int8 (saf C, Hafta 6)                0.0117   0.0358       5642       6235
+MLP int8 (ESP-NN)                        0.2928   0.5501       3618       4289
+Hizlanma: MLP float saf C / ESP-DSP = 1.18 | MLP int8 saf C / ESP-NN = 1.56
+ESP-DSP ile saf C float arasindaki en buyuk fark: 1.19e-07
+int8 saf C kodu == egitim.py beklenen kodu : 168 / 168
+ESP-NN (esp32s3) kodu == int8 saf C kodu  : 0 / 168  (Wokwi'de farkli: denetimde ESP-DSP yolu kullanilir)
+
+== IC CARPIM: saf C <-> ESP-DSP (cevrim, 100 tekrar ortalamasi) ==
+    n |    C_s16    MAC16    hiz |    C_f32  PIE_f32    hiz | sonuc
+    4 |       55       45   1.22 |       50       41   1.22 | ayni
+    8 |       95       49   1.94 |       82       47   1.74 | ayni
+   16 |      175       57   3.07 |      146       59   2.47 | ayni
+   32 |      335       73   4.59 |      274       83   3.30 | ayni
+   64 |      655      105   6.24 |      530      131   4.05 | ayni
+  128 |     1295      169   7.66 |     1047      227   4.61 | ayni
+  256 |     2586      297   8.71 |     2071      419   4.94 | ayni
+(int16: dsps_dotprod_s16 -> _ae32, MAC16 komutlari; float: dsps_dotprod_f32 -> _aes3, PIE)
+
+== BELLEK VE SURE ==
+Program (flash) boyutu      : 312208 bayt (flash 4194304 bayt)
+Dahili RAM toplam / bos     : 388968 / 350376 bayt
+Dahili RAM en dusuk bos     : 344992 bayt
+Gorev yigini en az bos      : 5020 bayt
+Model dizileri: LR 40, MLP float 1412, MLP int8 452 bayt
+En uzun cikarim: LR 153 cevrim (0.64 us), MLP ESP-DSP 2617 cevrim (10.90 us)
+[PID+MLP] hedef=24.0C ic=21.36C pencere=%0 | gunes=0.67 (10041 lux) dis=16.0C | adim en uzun 520 us, periyot 0-0 us
+[PID+MLP] hedef=24.0C ic=22.94C pencere=%6 | gunes=0.67 (10041 lux) dis=16.0C | adim en uzun 520 us, periyot 100000-100000 us

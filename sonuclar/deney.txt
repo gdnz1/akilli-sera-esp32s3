@@ -1,3 +1,4 @@
+# Deney (Buton 1 kisa): Wokwi seri ciktisiyla satir satir ayni (900 CSV satiri ve 15 olcut satiri; y ve u icin en buyuk fark 0).
 0,0.0,22.0,29.125,1.000,0.70,16.0
 0,0.5,22.0,29.131,1.000,0.70,16.0
 0,1.0,22.0,26.835,0.957,0.70,16.0
