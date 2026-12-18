@@ -182,6 +182,8 @@ def main():
     olc = {}
     for satir in calistir("deney").splitlines():
         a = re.match(r"(\S+)\s+bolum (\d): kalici_hata=([-+\d.]+) yerlesme=\s*([-\d.]+) en_buyuk=([\d.]+)", satir)
+        if not a:
+            continue
         olc[(a.group(1), int(a.group(2)))] = tuple(float(a.group(i)) for i in (3, 4, 5))
     kalici_iyi = all(abs(v[0]) < 0.05 for v in olc.values())
     bozucu_iyi = all(olc[("PID+MLP", b)][2] < 0.5 * olc[("PID", b)][2] for b in (4, 5))

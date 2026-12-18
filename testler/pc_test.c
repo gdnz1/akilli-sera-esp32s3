@@ -71,13 +71,14 @@ static void deney(void)
         {30, 24, 0.95f, 16}, {30, 24, 0.95f, 10},
     };
     static const char *ad[3] = {"PID", "PID+LR", "PID+MLP"};
-    float rb[300], yb[300];
+    float rb[300], yb[300], o[3][5][3];
     for (int d = 0; d < 3; d++) {
         sera_t s;
         pid_durum_t p;
         sera_baslat(&s, sera_kalici(0, S[0][2], S[0][3]), 2026u);
         pid_baslat(&p, model_kp(), model_ki(), model_kd(), SERA_TS);
         float r_once = sera_kalici(0, S[0][2], S[0][3]);
+        int k_top = 0;
         for (int b = 0; b < 5; b++) {
             for (int k = 0; k < 300; k++) {
                 float y = sera_olc(&s);
@@ -88,13 +89,19 @@ static void deney(void)
                 sera_adim(&s, u, S[b][2], S[b][3]);
                 rb[k] = S[b][1];
                 yb[k] = y;
+                if (k_top % 5 == 0)       /* kartla ayni bicim (uygulama.c) */
+                    printf("%d,%.1f,%.1f,%.3f,%.3f,%.2f,%.1f\n", d, k_top * SERA_TS, S[b][1], y, u,
+                           S[b][2], S[b][3]);
+                k_top++;
             }
-            float e, t, m;
-            olcut(rb, yb, 300, r_once, 0.2f, SERA_TS, &e, &t, &m);
-            printf("%-8s bolum %d: kalici_hata=%+.3f yerlesme=%5.1f en_buyuk=%.2f\n", ad[d], b + 1, e, t, m);
+            olcut(rb, yb, 300, r_once, 0.2f, SERA_TS, &o[d][b][0], &o[d][b][1], &o[d][b][2]);
             r_once = S[b][1];
         }
     }
+    for (int d = 0; d < 3; d++)
+        for (int b = 0; b < 5; b++)
+            printf("%-8s bolum %d: kalici_hata=%+.3f yerlesme=%5.1f en_buyuk=%.2f\n", ad[d], b + 1,
+                   o[d][b][0], o[d][b][1], o[d][b][2]);
 }
 
 int main(int argc, char **argv)
